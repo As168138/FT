@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FT打狗法</title>
+<title>FT4码打狗法</title>
 <link rel="icon" href="data:,">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,7 +31,7 @@
   .input-wrapper:focus-within { border-color: #2563eb; background: #fff; }
   .input-wrapper .colored-display { position: absolute; inset: 0; z-index: 1; padding: 16px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: calc(18px * var(--fd-font-scale, 1)); line-height: 2.0; color: #1f2937; white-space: pre; overflow: hidden; pointer-events: none; user-select: none; }
   .input-wrapper .colored-display .num { display: inline-flex; align-items: center; justify-content: center; width: 1.55em; height: 1.42em; padding: 0; margin: 0 1.5px; border-radius: 5px; font-weight: 800; font-size: 0.82em; line-height: 1; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,.18); letter-spacing: 0; flex: 0 0 auto; }
-  .input-wrapper textarea { position: relative; z-index: 2; width: 100%; min-height: 240px; padding: 16px 18px; border: none; background: transparent; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: calc(18px * var(--fd-font-scale, 1)); line-height: 2.0; resize: none; outline: none; color: transparent; caret-color: #1f2937; white-space: pre; overflow: auto; scrollbar-gutter: stable; display: block; }
+  .input-wrapper textarea { position: relative; z-index: 2; width: 100%; min-height: 240px; padding: 16px 18px; border: none; background: transparent; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: calc(18px * var(--fd-font-scale, 1)); line-height: 2.0; resize: none; outline: none; color: transparent; caret-color: #1f2937; white-space: pre; display: block; }
   .input-wrapper textarea::placeholder { color: #94a3b8; font-weight: normal; font-size: 14px; }
   .input-wrapper textarea::selection { background: #bfdbfe; color: transparent; }
 
@@ -47,7 +47,7 @@
   .ref-wrapper.collapsed .ref-label .toggle-icon { transform: rotate(-90deg); color: #cbd5e1; }
 
   .ref-group { display: flex; flex-wrap: wrap; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
-  .ref-btn { background: transparent; border: none; padding: 5px 10px 4px; border-radius: 7px; font-size: 13px; color: #475569; cursor: pointer; transition: .15s; font-family: inherit; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 62px; }
+  .ref-btn { position: relative; background: transparent; border: none; padding: 5px 10px 4px; border-radius: 7px; font-size: 13px; color: #475569; cursor: pointer; transition: .15s; font-family: inherit; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 62px; }
   .ref-btn:hover { background: #e2e8f0; }
   .ref-btn.active { background: #fff; color: #2563eb; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
   .ref-name { font-size: 13px; line-height: 1.2; }
@@ -55,6 +55,26 @@
   .ref-streak.streak-hit { background: #d1fae5; color: #047857; }
   .ref-streak.streak-miss { background: #fee2e2; color: #b91c1c; }
   .ref-streak.hidden { display: block !important; visibility: hidden; }
+
+  /* 命中周期全在 3 期以内的位置高亮 */
+  .ref-btn.fast-hit::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    background-color: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(16,185,129,0.8);
+  }
+  .ref-btn.fast-hit .ref-name {
+    color: #047857;
+    font-weight: 800;
+  }
+  .ref-btn.fast-hit.active .ref-name {
+    color: #fff;
+  }
 
   #refRule2Group .ref-btn,
   #refRule21Group .ref-btn,
@@ -79,20 +99,31 @@
   #refRule4Group .ref-btn.active { background: #f59e0b; color: #fff; box-shadow: 0 1px 3px rgba(245,158,11,.5); }
   #refRule4Group .ref-btn.active .ref-streak { background: rgba(255,255,255,.2); color: #fff; }
 
-  #refRule4Group { margin-right: 240px; }
-  @media (max-width: 860px) { #refRule4Group { margin-right: 0; } }
-
   .fd-size-group { margin-left: auto; display: inline-flex; gap: 3px; background: #f1f5f9; padding: 3px; border-radius: 8px; }
   .fd-size-btn { border: none; background: transparent; min-width: 34px; height: 22px; padding: 0 8px; border-radius: 5px; font-size: 12px; color: #475569; font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s; display: inline-flex; align-items: center; justify-content: center; }
   .fd-size-btn:hover { background: #e2e8f0; }
   .fd-size-btn.active { background: #2563eb; color: #fff; box-shadow: 0 1px 3px rgba(37,99,235,.4); }
 
-  .note-input-wrap { position: absolute; right: 0; top: 0; display: flex; align-items: flex-start; gap: 8px; padding-top: 2px; flex: 0 0 auto; z-index: 10; }
-  .note-input-wrap .ref-label { padding-top: 8px; cursor: default; }
-  .note-input { width: 200px; min-width: 120px; min-height: 90px; max-height: none; max-width: 70vw; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 13px; color: #1f2937; background: #f8fafc; outline: none; resize: both; overflow: auto; line-height: 1.5; transition: border-color .15s, background .15s, box-shadow .15s; box-sizing: border-box; }
+  /* 规则三二：备注与按钮组同一行，高度一致，宽度撑到页边 */
+  #wrapper-rule33 { flex-wrap: nowrap; align-items: stretch; }
+  #wrapper-rule33 .ref-label { padding-top: 0; }
+  #wrapper-rule33 .ref-group { flex: 0 1 auto; }
+  #wrapper-rule33 .note-input-wrap { flex: 1 1 0; min-width: 160px; }
+
+  .note-input-wrap { display: flex; align-items: stretch; gap: 8px; padding: 0; z-index: auto; }
+  .note-input-wrap .ref-label { padding-top: 0; cursor: default; align-self: center; white-space: nowrap; }
+  .note-input { width: 100%; min-width: 0; height: 100%; min-height: 0; max-width: none; max-height: none; padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 12px; color: #1f2937; background: #f8fafc; outline: none; resize: none; overflow: auto; line-height: 1.45; transition: border-color .15s, background .15s, box-shadow .15s; box-sizing: border-box; }
   .note-input::placeholder { color: #94a3b8; }
   .note-input:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-  @media (max-width: 860px) { .note-input-wrap { position: static; width: 100%; z-index: auto; } .note-input { width: 100%; max-width: 100%; } }
+
+  /* 收起规则三二时备注一并隐藏 */
+  .ref-wrapper.collapsed .note-input-wrap { display: none !important; }
+
+  @media (max-width: 860px) {
+    #wrapper-rule33 { flex-wrap: wrap; }
+    #wrapper-rule33 .note-input-wrap { flex: 1 1 100%; min-width: 0; margin-top: 6px; }
+    .note-input { height: 56px; }
+  }
 
   .cross-range-input { width: 110px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; outline: none; transition: border-color .15s; }
   .cross-range-input:focus { border-color: #2563eb; }
@@ -142,6 +173,9 @@
   .p-main .p-pos { background: #dbeafe; color: #1d4ed8; padding: 3px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; }
   .p-main .p-pos-num { font-size: 22.4px; font-weight: 800; vertical-align: middle; }
   .p-main .p-nums { font-size: 30px; font-weight: 800; letter-spacing: 5px; font-family: ui-monospace, Menlo, Consolas, monospace; color: #2563eb; }
+  
+  /* 高亮数字通用样式 */
+  .hi-num { color: #1e40af; font-weight: 900; }
 
   .stats { display: flex; flex-wrap: wrap; gap: 12px; }
   .stat { flex: 1 1 130px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px 14px; }
@@ -172,6 +206,7 @@
   .table-box { overflow-x: auto; border-radius: 10px; border: 1px solid #e2e8f0; }
   .table-box table { min-width: 1100px; }
   .track-scroll { max-height: 460px; overflow-y: auto; }
+  #cycleTableBox { max-height: none !important; overflow-y: hidden; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
   thead th { background: #f1f5f9; color: #475569; font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 1; }
   tbody td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; font-family: ui-monospace, Menlo, Consolas, monospace; }
@@ -205,19 +240,26 @@
 
   .stat-num { display: inline-flex; align-items: center; justify-content: center; width: 1.55em; height: 1.42em; padding: 0; border-radius: 5px; font-weight: 800; font-size: 0.85em; line-height: 1; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
 
+  /* 走势图样式 */
   .trend-scroll { overflow-x: auto; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; padding: 8px 6px; scrollbar-width: thin; }
   .trend-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
   .trend-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-  .trend-cols { display: flex; align-items: flex-start; gap: 0; min-height: 96px; }
+  .trend-cols { display: flex; align-items: flex-start; gap: 0; min-height: 70px; }
   .trend-col { flex: 0 0 auto; width: 28px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 2px 0; border-right: 1px solid #e2e8f0; }
   .trend-col:last-child { border-right: none; }
   .trend-col .tx { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; padding: 1px 0; font-family: inherit; white-space: nowrap; user-select: none; }
+  
   .trend-col .tx.big   { color: #ef4444; }
   .trend-col .tx.small { color: #334155; }
+  .trend-col .tx.odd   { color: #ef4444; }
+  .trend-col .tx.even  { color: #3b82f6; }
 
   .data-right #trendBox { margin-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
   .data-right #trendBox.hidden { display: none !important; }
-  .data-right #trendBox .trend-scroll { flex: 1 1 auto; min-height: 96px; }
+  .data-right #trendBox .trend-scroll { flex: 1 1 auto; min-height: 70px; max-height: 140px; }
+
+  .trend-sub-title { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .trend-container { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
 
   .trend-pos-group { display: inline-flex; gap: 3px; background: #f1f5f9; padding: 3px; border-radius: 8px; margin-left: 4px; }
   .trend-pos-btn { border: none; background: transparent; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 5px; font-size: 12px; color: #475569; font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s; display: inline-flex; align-items: center; justify-content: center; }
@@ -246,7 +288,7 @@
 <body>
 <div class="wrap">
 
-  <h1>FT打狗法</h1>
+  <h1>FT4码打狗法</h1>
   <div class="sub">数据源：api68 · 实时直播 + 自动获取 + 按规则回测 + 命中周期分析 + N期热号统计</div>
 
   <div class="card">
@@ -264,7 +306,7 @@
 
   <div class="card">
     <div class="card-title">
-      开奖数据 <span class="tip-new">最新在上</span>
+      开奖数据 <span class="tip-new">降序排列 · 最新在上</span>
       <span class="fd-size-group" id="fdSizeGroup">
         <button class="fd-size-btn" data-scale="0.75">小</button>
         <button class="fd-size-btn active" data-scale="1">中</button>
@@ -321,8 +363,8 @@
         </div>
 
         <div id="trendBox" class="card hidden">
-          <div class="card-title">
-            大小走势
+          <div class="card-title" style="margin-bottom: 8px;">
+            走势分析
             <span class="trend-pos-group" id="trendPosGroup">
               <button class="trend-pos-btn active" data-pos="1">一</button>
               <button class="trend-pos-btn" data-pos="2">二</button>
@@ -338,8 +380,20 @@
             <button class="trend-limit-btn" id="trendAutoBtn" title="让走势位置自动跟随下期投注位">跟随投注位</button>
             <button class="trend-limit-btn" id="trendLimitBtn">默认显示50期</button>
           </div>
-          <div class="trend-scroll" id="trendScroll">
-            <div class="trend-cols" id="trendCols"></div>
+          
+          <div class="trend-container">
+            <div>
+              <div class="trend-sub-title">大小走势</div>
+              <div class="trend-scroll" id="trendScroll">
+                <div class="trend-cols" id="trendCols"></div>
+              </div>
+            </div>
+            <div>
+              <div class="trend-sub-title">单双走势</div>
+              <div class="trend-scroll" id="trendScrollOE">
+                <div class="trend-cols" id="trendColsOE"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -452,6 +506,11 @@
           <button class="ref-btn" data-rule33pos="9"><span class="ref-name">数字9</span><span class="ref-streak hidden"></span></button>
           <button class="ref-btn" data-rule33pos="10"><span class="ref-name">数字10</span><span class="ref-streak hidden"></span></button>
         </div>
+
+        <div class="note-input-wrap">
+          <span class="ref-label">备注</span>
+          <textarea id="noteInput" class="note-input" placeholder="写点备注…（自动保存）" rows="1" spellcheck="false"></textarea>
+        </div>
       </div>
 
       <div class="ref-wrapper" id="wrapper-rule4">
@@ -469,11 +528,6 @@
           <button class="ref-btn" data-rule4pos="8"><span class="ref-name">第8位</span><span class="ref-streak hidden"></span></button>
           <button class="ref-btn" data-rule4pos="9"><span class="ref-name">第9位</span><span class="ref-streak hidden"></span></button>
           <button class="ref-btn" data-rule4pos="10"><span class="ref-name">第10位</span><span class="ref-streak hidden"></span></button>
-        </div>
-
-        <div class="note-input-wrap">
-          <span class="ref-label">备注</span>
-          <textarea id="noteInput" class="note-input" placeholder="写点备注…（自动保存，右下角可拖拽调整大小）" rows="5" spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -562,7 +616,7 @@
 
   <div id="cycleBox" class="card hidden">
     <div class="card-title">命中周期追踪（最近 <span id="cycleN">20</span> 期作为起点 · <span id="cycleRef">规则四(参考1位)</span> · 位置与号码固定续投）</div>
-    <div class="table-box track-scroll" id="cycleTableBox" style="margin-top:14px;">
+    <div class="table-box" id="cycleTableBox" style="margin-top:14px;">
       <table>
         <thead>
           <tr>
@@ -725,6 +779,7 @@ const TRIPLE_SAMPLE_KEY = 'pk10_triple_sample_v1';
 const TRIPLE_WINDOW_KEY = 'pk10_triple_window_v1';
 const TRIPLE_MODE_KEY = 'pk10_triple_mode_v1';
 const CROSS_RULE_KEY = 'pk10_cross_rule_v1';
+const FETCH_INTERVAL_KEY = 'pk10_fetch_interval_v1';
 const DEFAULT_DISPLAY_COUNT = 10;
 
 let autoFetchTimer = null;
@@ -836,11 +891,17 @@ function fitInputHeight() {
   const lineHeightPx = 18 * fdScale * 2.0;
   const padding = 16 * 2;
   const border = 2;
-  const naturalHeight = lines * lineHeightPx + padding + border;
+  // 增加 4px 冗余，防止亚像素渲染导致出现滚动条
+  const naturalHeight = lines * lineHeightPx + padding + border + 4;
   const MAX_AUTO = 900, MIN_H = 240, OVERFLOW_H = 640;
   let h;
-  if (naturalHeight <= MAX_AUTO) h = Math.max(MIN_H, Math.ceil(naturalHeight));
-  else h = OVERFLOW_H;
+  if (naturalHeight <= MAX_AUTO) {
+    h = Math.max(MIN_H, Math.ceil(naturalHeight));
+    textarea.style.overflowY = 'hidden';
+  } else {
+    h = OVERFLOW_H;
+    textarea.style.overflowY = 'auto';
+  }
   wrap.style.height = h + 'px';
   wrap.style.minHeight = h + 'px';
   textarea.style.height = (h - padding - border) + 'px';
@@ -980,6 +1041,19 @@ function renderColoredDisplay() {
   display.scrollTop = textarea.scrollTop;
   display.scrollLeft = textarea.scrollLeft;
   fitInputHeight();
+}
+
+/* ================= 渲染投注号码（带高亮） ================= */
+function renderBetNumsHtml(nums, highlightNums) {
+  if (nums === undefined || nums === null || nums === '') return '—';
+  const str = String(nums);
+  const hi = highlightNums || [];
+  if (hi.length) {
+    return str.split('').map(n =>
+      hi.includes(n) ? `<span class="hi-num">${n}</span>` : escapeHtml(n)
+    ).join('');
+  }
+  return escapeHtml(str);
 }
 
 /* ================= 显示控制 ================= */
@@ -1226,14 +1300,19 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ================= 数据抓取（ft1201 · 统一走 Worker 代理） ================= */
-const WORKER_URL = 'https://pk10-proxy.liahongyu.workers.dev/?url=';
+/* ================= 数据抓取（API） ================= */
+const PROXY_URLS = [
+  'https://api.codetabs.com/v1/proxy?quest=',
+  'https://cors.isomorphic-git.org/',
+  'https://api.allorigins.win/raw?url=',
+  'https://pk10-proxy.liahongyu.workers.dev/?url='
+];
 
 const API_CANDIDATES = [
   'https://api.api68.com/pks/getPksHistoryList.do?lotCode=10035',
-  'http://api.api68.com/pks/getPksHistoryList.do?lotCode=10035',
   'https://api.api68.com/lottery/getPksHistoryList.do?lotCode=10035',
-  'http://api.api68.com/lottery/getPksHistoryList.do?lotCode=10035'
+  'https://api.1689684.com/pks/getPksHistoryList.do?lotCode=10035',
+  'https://api.1689691.com/pks/getPksHistoryList.do?lotCode=10035'
 ];
 
 function setFetchStatus(msg, isError = false) {
@@ -1248,15 +1327,9 @@ function parseApi68Response(json) {
   if (typeof json === 'string') {
     try { json = JSON.parse(json); } catch (e) { return []; }
   }
-  if (json.errorCode !== undefined && json.errorCode !== 0) {
-    console.warn('[parse] errorCode != 0:', json);
-    return [];
-  }
+  if (json.errorCode !== undefined && json.errorCode !== 0) return [];
   let list = json.result?.data || json.data || json.result || (Array.isArray(json) ? json : null);
-  if (!Array.isArray(list)) {
-    console.warn('[parse] 未找到数据数组，结构:', json);
-    return [];
-  }
+  if (!Array.isArray(list)) return [];
   const arr = list.map(item => {
     const codeStr = String(item.preDrawCode || item.drawCode || item.code || '');
     const nums = codeStr.split(',')
@@ -1275,43 +1348,56 @@ function parseApi68Response(json) {
     if (a.issue.length !== b.issue.length) return a.issue.length - b.issue.length;
     return a.issue < b.issue ? -1 : a.issue > b.issue ? 1 : 0;
   });
-  console.log(`[parse] 输入 ${list.length} 条 → 有效 ${arr.length} 条`);
   return arr;
+}
+
+async function tryFetch(url, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      signal: ctrl.signal,
+      method: 'GET',
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json, text/plain, */*' }
+    });
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.text();
+  } catch (e) {
+    clearTimeout(timer);
+    throw e;
+  }
 }
 
 async function fetchPageFromAPI(pageNo, pageSize = 50) {
   let lastErr = null;
   for (const base of API_CANDIDATES) {
-    try {
-      const url = `${base}&pageNo=${pageNo}&pageSize=${pageSize}`;
-      const proxyUrl = WORKER_URL + encodeURIComponent(url);
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15000);
-
-      const resp = await fetch(proxyUrl, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
-      const text = await resp.text();
-      console.log(`[API p${pageNo}] ${base} 响应前 400 字:`, text.slice(0, 400));
-
-      let json;
-      try { json = JSON.parse(text); } catch (e) {
-        console.error(`[API p${pageNo}] JSON 解析失败`, e);
-        continue;
+    let url = base;
+    if (!url.includes('pageNo=')) url += `&pageNo=${pageNo}`;
+    if (!url.includes('pageSize=')) url += `&pageSize=${pageSize}`;
+    const candidates = [
+      { url: url, label: '直连' },
+      ...PROXY_URLS.map(p => ({ url: p + encodeURIComponent(url), label: p.split('/')[2] }))
+    ];
+    for (const { url: finalUrl, label } of candidates) {
+      try {
+        const text = await tryFetch(finalUrl, 8000);
+        let json;
+        try { json = JSON.parse(text); } catch (e) { continue; }
+        const records = parseApi68Response(json);
+        if (records.length) {
+          setFetchStatus(`✓ 通过${label}获取`);
+          return records;
+        }
+      } catch (e) {
+        lastErr = e;
       }
-      const records = parseApi68Response(json);
-      if (records.length) {
-        console.log(`[API p${pageNo}] 使用接口成功: ${base}`);
-        return records;
-      }
-    } catch (e) {
-      lastErr = e;
-      console.warn(`[API p${pageNo}] 接口失败: ${base}`, e.message);
     }
   }
-  if (lastErr) throw lastErr;
-  return [];
+  throw lastErr || new Error('所有接口和代理均不可用');
 }
 
 function sortAsc(arr) {
@@ -1328,11 +1414,9 @@ async function fetchLatest(isManual = false) {
   setFetchStatus('获取中...');
   try {
     const records = await fetchPageFromAPI(1, 50);
-    if (!records.length) throw new Error('未解析到有效数据（请看 Console 的 [API] 日志）');
-
+    if (!records.length) throw new Error('未解析到有效数据');
     const latest = records[records.length - 1];
     const map = readExistingMap();
-
     if (map.has(latest.issue)) {
       if (isManual) {
         fullData = sortAsc(Array.from(map.values()));
@@ -1342,17 +1426,14 @@ async function fetchLatest(isManual = false) {
       }
       return;
     }
-
     map.set(latest.issue, latest);
     fullData = sortAsc(Array.from(map.values()));
     setFetchStatus(`✓ 已获取 ${latest.issue}（新增 1 期）`);
-
     const shouldRewrite = isManual || !userDirty;
     renderAll(fullData, { rewriteTextarea: shouldRewrite });
     notifyNewData();
     if (isManual) userDirty = false;
   } catch (e) {
-    console.error('[fetchLatest] 失败:', e);
     setFetchStatus('获取失败: ' + e.message, true);
   } finally {
     fetching = false;
@@ -1361,6 +1442,7 @@ async function fetchLatest(isManual = false) {
 
 async function onClickFetchHistory() {
   const raw = document.getElementById('historyPages')?.value || '2';
+  const pages = (raw === 'all') ? 'all' : parseInt(raw, 10);
   const btn = document.getElementById('btnHistory');
   if (fetching) {
     const oldText = btn ? btn.textContent : '';
@@ -1372,43 +1454,33 @@ async function onClickFetchHistory() {
       waited++;
     }
     if (btn) { btn.disabled = false; btn.textContent = oldText || '拉取历史'; }
-    if (fetching) {
-      setFetchStatus('上一个请求仍未完成，请稍后再点', true);
-      return;
-    }
+    if (fetching) { setFetchStatus('上一个请求仍未完成，请稍后再点', true); return; }
   }
-  await fetchHistory(raw, true);
+  await fetchHistory(pages, true);
 }
 
-async function fetchHistory(pages, isManual = false) {
+async function fetchHistory(pages = 2, isManual = false) {
   if (fetching) {
     if (isManual) setFetchStatus('正在获取中，请稍候...', true);
     return;
   }
   fetching = true;
-
   const isAll = (pages === 'all');
-  const maxPages = isAll ? 100 : (parseInt(pages, 10) || 5);
+  const maxPages = isAll ? 100 : pages;
   const btn = document.getElementById('btnHistory');
   const oldText = btn ? btn.textContent : '';
   if (btn && isManual) { btn.disabled = true; btn.textContent = '拉取中...'; }
-
   setFetchStatus('拉取历史中...');
   try {
     const map = readExistingMap();
-    let newCount = 0;
-    let fetchedPages = 0;
-    let emptyPages = 0;
-
+    let newCount = 0, fetchedPages = 0, emptyPages = 0;
     for (let p = 1; p <= maxPages; p++) {
-      const totalLabel = isAll ? '全部' : String(maxPages);
+      const totalLabel = isAll ? '全部' : `${pages}`;
       setFetchStatus(`拉取历史中... ${p}/${totalLabel} 页（已新增 ${newCount} 期）`);
       let recs;
-      try {
-        recs = await fetchPageFromAPI(p, 50);
-      } catch (pageErr) {
+      try { recs = await fetchPageFromAPI(p, 50); }
+      catch (pageErr) {
         if (p === 1) throw pageErr;
-        console.warn(`第 ${p} 页失败，已保留前 ${p - 1} 页:`, pageErr);
         break;
       }
       if (!recs.length) {
@@ -1423,12 +1495,10 @@ async function fetchHistory(pages, isManual = false) {
         if (!map.has(r.issue)) { map.set(r.issue, r); newCount++; addedThisPage++; }
       });
       if (isAll && addedThisPage === 0 && p > 1) break;
-      if (p < maxPages) await new Promise(r => setTimeout(r, 300));
+      if (p < maxPages) await new Promise(r => setTimeout(r, 250));
     }
-
-    if (!map.size) throw new Error('接口未返回任何数据（请查看 Console [API] 日志）');
-    if (fetchedPages === 0) throw new Error('接口返回空列表（字段名或 pageNo 可能不对）');
-
+    if (!map.size) throw new Error('接口未返回任何数据');
+    if (fetchedPages === 0) throw new Error('接口返回空列表');
     fullData = sortAsc(Array.from(map.values()));
     const msg = newCount === 0
       ? `✓ 拉取完成：${fetchedPages} 页均无新增（共 ${fullData.length} 期）`
@@ -1437,21 +1507,16 @@ async function fetchHistory(pages, isManual = false) {
     showToast(newCount === 0
       ? `已是最新：${fullData.length} 期（无新增）`
       : `拉取成功：新增 ${newCount} 条，共 ${fullData.length} 期`);
-
     const shouldRewrite = isManual || !userDirty;
     renderAll(fullData, { rewriteTextarea: shouldRewrite });
     if (newCount > 0 && isManual) notifyNewData();
     if (isManual) userDirty = false;
   } catch (e) {
-    console.error('[fetchHistory] 失败:', e);
     setFetchStatus('拉取失败: ' + e.message, true);
     showToast('拉取失败：' + e.message);
   } finally {
     fetching = false;
-    if (btn && isManual) {
-      btn.disabled = false;
-      btn.textContent = oldText || '拉取历史';
-    }
+    if (btn && isManual) { btn.disabled = false; btn.textContent = oldText || '拉取历史'; }
   }
 }
 
@@ -1631,6 +1696,7 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     };
   }
 
+  // 热码取号族：规则二一 / 规则二二
   if (ref.mode === 'rule21' || ref.mode === 'rule22') {
     const k = ref.refPos || 1;
     const cfg = HOT_TAKE[ref.mode];
@@ -1652,6 +1718,7 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     };
   }
 
+  // 规则二
   if (ref.mode === 'rule2') {
     const digitSel = ref.refPos || 1;
     const targetDigit = rule2DigitChar(digitSel);
@@ -1682,6 +1749,7 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     };
   }
 
+  // 规则三
   if (ref.mode === 'rule3') {
     const k = ref.refPos || 1;
     const refNum = cur.nums[k - 1];
@@ -1700,6 +1768,7 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     };
   }
 
+  // 规则三一
   if (ref.mode === 'rule31') {
     const k = ref.refPos || 1;
     const refNum = cur.nums[k - 1];
@@ -1719,6 +1788,7 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     };
   }
 
+  // 规则三二
   if (ref.mode === 'rule33') {
     const digitSel = ref.refPos || 1;
     const targetDigit = rule2DigitChar(digitSel);
@@ -1738,17 +1808,25 @@ function makePrediction(data, i, ref = { mode: 'rule4', refPos: 1 }) {
     let pickedNums = full.slice(0, 5).map(r => r.num);
     if (pickedNums.length < 5) pickedNums = fillToCount(pickedNums, 5);
     const betNums = sortNumsAsc(pickedNums).join('');
+
+    // 规则三一：同一热度榜中数字 d 的后位前 4（不足补齐），用于加粗蓝色标记
+    let top4Nums = full.slice(0, 4).map(r => r.num);
+    if (top4Nums.length < 4) top4Nums = fillToCount(top4Nums, 4);
+    const highlightNums = Array.from(new Set(top4Nums));
+
     return {
       selectIssue: cur.issue, prevIssue: prev.issue,
       refPos: digitSel, refNum: targetDigit,
       selectPos: foundPos, selectNum: targetDigit,
       betPos: foundPos, betPositions: [foundPos],
       betNums,
+      highlightNums,
       prevSame: prev.nums[foundPos - 1],
       mode: 'rule33'
     };
   }
 
+  // 规则四
   if (ref.mode === 'rule4') {
     const k = ref.refPos || 1;
     const refNum = cur.nums[k - 1];
@@ -1791,10 +1869,12 @@ function formatBetPositions(p) {
   let positions = getBetPositions(p);
   if (!positions || !positions.length) return '—';
 
+  // 去重并升序排列
   positions = [...new Set(positions)].sort((a, b) => a - b);
 
   if (positions.length === 1) return '第' + positions[0] + '位';
 
+  // 检查是否完全连续
   let isContiguous = true;
   for (let i = 1; i < positions.length; i++) {
     if (positions[i] !== positions[i - 1] + 1) {
@@ -1832,6 +1912,7 @@ function computeHitCycles(data, n, ref) {
     const firstPred = makePrediction(data, start, ref);
     const fixedPositions = getBetPositions(firstPred);
     const fixedBetNums = firstPred.betNums;
+    const fixedHighlightNums = firstPred.highlightNums; // 缓存高亮数字
     let cycles = 0, hit = false, hitRecord = null, lastRecord = null;
 
     for (let i = start; i <= data.length - 2; i++) {
@@ -1851,6 +1932,7 @@ function computeHitCycles(data, n, ref) {
         betPositions: fixedPositions,
         betPos: fixedPositions[0],
         betNums: fixedBetNums,
+        highlightNums: fixedHighlightNums, // 保存
         actual: actualVal,
         actualPos
       };
@@ -1878,7 +1960,9 @@ function computeHitCycles(data, n, ref) {
       hitRecord: null,
       lastRecord: {
         nextIssue, betPositions: positions, betPos: positions[0],
-        betNums: livePred.betNums, actual: '—'
+        betNums: livePred.betNums, 
+        highlightNums: livePred.highlightNums, // 保存
+        actual: '—'
       },
       maxAvailable: 0
     });
@@ -1935,6 +2019,42 @@ function updateRefStreaks(data) {
     applyStreak(btn, { mode: 'rule33', refPos: parseInt(btn.dataset.rule33pos, 10) || 1 }));
   document.querySelectorAll('#refRule4Group .ref-btn').forEach(btn =>
     applyStreak(btn, { mode: 'rule4', refPos: parseInt(btn.dataset.rule4pos, 10) || 1 }));
+}
+
+/* ================= 命中周期 3 期以内高亮 ================= */
+function updateFastHitHighlights(data) {
+  if (!data || data.length < 3) return;
+  const n = parseInt(document.getElementById('windowSize')?.value, 10) || 20;
+
+  const ruleConfigs = [
+    { mode: 'rule2', attr: 'data-rule2pos', groupId: '#refRule2Group' },
+    { mode: 'rule21', attr: 'data-rule21pos', groupId: '#refRule21Group' },
+    { mode: 'rule22', attr: 'data-rule22pos', groupId: '#refRule22Group' },
+    { mode: 'rule3', attr: 'data-rule3pos', groupId: '#refRule3Group' },
+    { mode: 'rule31', attr: 'data-rule31pos', groupId: '#refRule31Group' },
+    { mode: 'rule33', attr: 'data-rule33pos', groupId: '#refRule33Group' },
+    { mode: 'rule4', attr: 'data-rule4pos', groupId: '#refRule4Group' }
+  ];
+
+  ruleConfigs.forEach(cfg => {
+    document.querySelectorAll(`${cfg.groupId} .ref-btn`).forEach(btn => {
+      btn.classList.remove('fast-hit');
+      
+      const pos = parseInt(btn.getAttribute(cfg.attr), 10);
+      if (!pos) return;
+
+      const ref = { mode: cfg.mode, refPos: pos };
+      const rows = computeHitCycles(data, n, ref);
+      
+      const hits = rows.filter(r => r.hit);
+      if (hits.length > 0) {
+        const maxCycle = Math.max(...hits.map(r => r.cycles));
+        if (maxCycle <= 3) {
+          btn.classList.add('fast-hit');
+        }
+      }
+    });
+  });
 }
 
 /* ================= 连错3追踪统计 ================= */
@@ -2019,6 +2139,7 @@ function computeCrossPosStats(data, refMode) {
       let posCycles = 0;
       let finalBetNums = '—';
       let finalBetPositions = [];
+      let finalHighlightNums = [];
       let isPending = false;
 
       for (let t = trig.trackStartIdx; t <= data.length - 2; t++) {
@@ -2029,6 +2150,7 @@ function computeCrossPosStats(data, refMode) {
         posCycles++;
         finalBetNums = p.betNums;
         finalBetPositions = getBetPositions(p);
+        finalHighlightNums = p.highlightNums || [];
 
         if (isPredictionHit(p, next)) { hit = true; break; }
 
@@ -2048,6 +2170,7 @@ function computeCrossPosStats(data, refMode) {
         const p = makePrediction(data, data.length - 1, trackRef);
         finalBetNums = p.betNums;
         finalBetPositions = getBetPositions(p);
+        finalHighlightNums = p.highlightNums || [];
         cycle = data.length - 1 - trig.trackStartIdx + 1;
       } else {
         missCount++;
@@ -2066,6 +2189,7 @@ function computeCrossPosStats(data, refMode) {
         finalBetPositions,
         finalBetPos: finalBetPositions[0],
         finalBetNums,
+        finalHighlightNums, // 保存高亮
         status: hit ? 'hit' : (isPending ? 'pending' : 'miss')
       });
     });
@@ -2123,14 +2247,19 @@ function renderCrossPosStats(data) {
   summaryBody.innerHTML = '';
   activeSummary.forEach(r => {
     const tr = document.createElement('tr');
+    const isFast = r.avg !== null && r.avg <= 3;
+    const labelKHtml = isFast ? `<span class="hi-num">${r.labelK}</span>` : r.labelK;
+    const labelNextKHtml = isFast ? `<span class="hi-num">${r.labelNextK}</span>` : r.labelNextK;
+    const avgHtml = isFast ? `<span class="hi-num">${r.avg.toFixed(2)}</span>` : (r.avg !== null ? r.avg.toFixed(2) : '—');
+
     tr.innerHTML = `
-      <td><b>${r.labelK}</b></td>
-      <td>${r.labelNextK}</td>
+      <td><b>${labelKHtml}</b></td>
+      <td>${labelNextKHtml}</td>
       <td>${r.totalTriggers}</td>
       <td class="hl" style="color:#059669;">${r.hitCount}</td>
       <td style="color:#dc2626;">${r.missCount}</td>
       <td style="color:#d97706;">${r.pendingCount}</td>
-      <td>${r.avg !== null ? r.avg.toFixed(2) : '—'}</td>
+      <td>${avgHtml}</td>
       <td>${r.minC !== null ? r.minC + ' 期' : '—'}</td>
       <td>${r.maxC !== null ? r.maxC + ' 期' : '—'}</td>
       <td>
@@ -2162,13 +2291,16 @@ function renderCrossPosStats(data) {
     const posStr = d.finalBetPositions && d.finalBetPositions.length
       ? formatBetPositions({ betPositions: d.finalBetPositions })
       : '—';
+    
+    const betNumsHtml = renderBetNumsHtml(d.finalBetNums, d.finalHighlightNums);
+
     tr.innerHTML = `
       <td><b>${d.labelK}</b></td>
       <td>${d.triggerIssue}</td>
       <td>${d.labelNextK}</td>
       <td>${d.startIssue}</td>
       <td>${d.cycle}</td>
-      <td>${posStr} + ${d.finalBetNums}</td>
+      <td>${posStr} + ${betNumsHtml}</td>
       <td>${statusTag}</td>
     `;
     detailBody.appendChild(tr);
@@ -2206,15 +2338,18 @@ function renderMain(data, ref) {
   const numsEl = document.getElementById('pNums');
   if (issueEl) issueEl.textContent = pred.selectIssue;
   if (posEl) posEl.textContent = '投注' + formatBetPositions(pred);
-  if (numsEl) numsEl.textContent = pred.betNums;
+  if (numsEl) {
+    numsEl.innerHTML = renderBetNumsHtml(pred.betNums, pred.highlightNums);
+  }
   pMain.classList.remove('hidden');
 }
 
-/* ================= 渲染：大小走势 ================= */
+/* ================= 渲染：走势 ================= */
 function renderTrend(data) {
   const box = document.getElementById('trendBox');
   const cols = document.getElementById('trendCols');
-  if (!box || !cols) return;
+  const colsOE = document.getElementById('trendColsOE');
+  if (!box || !cols || !colsOE) return;
   if (!data || data.length < 2) { box.classList.add('hidden'); return; }
 
   let pos = trendPos;
@@ -2229,6 +2364,7 @@ function renderTrend(data) {
   let arr = data;
   if (trendLimit !== 'all') arr = data.slice(-trendLimit);
 
+  // 大小走势按“长龙”进行分组
   const groups = [];
   let currentGroup = null;
   arr.forEach(r => {
@@ -2250,9 +2386,34 @@ function renderTrend(data) {
     return `<div class="trend-col">${html}</div>`;
   }).join('');
 
+  // 单双走势按“长龙”进行分组
+  const groupsOE = [];
+  let currentGroupOE = null;
+  arr.forEach(r => {
+    const v = parseInt(r.nums[pos - 1], 10);
+    const isOdd = (v % 2 === 1); // 奇数
+    if (!currentGroupOE || currentGroupOE.isOdd !== isOdd) {
+      currentGroupOE = { isOdd, count: 1 };
+      groupsOE.push(currentGroupOE);
+    } else {
+      currentGroupOE.count++;
+    }
+  });
+
+  colsOE.innerHTML = groupsOE.map(g => {
+    let html = '';
+    for (let i = 0; i < g.count; i++) {
+      html += `<span class="tx ${g.isOdd ? 'odd' : 'even'}">${g.isOdd ? '单' : '双'}</span>`;
+    }
+    return `<div class="trend-col">${html}</div>`;
+  }).join('');
+
   box.classList.remove('hidden');
+  
   const scroll = document.getElementById('trendScroll');
   if (scroll) scroll.scrollLeft = scroll.scrollWidth;
+  const scrollOE = document.getElementById('trendScrollOE');
+  if (scrollOE) scrollOE.scrollLeft = scrollOE.scrollWidth;
 }
 
 /* ================= 渲染：全量回测 ================= */
@@ -2318,478 +2479,380 @@ function renderBacktest(data, ref) {
   if (sHit) sHit.textContent = hit;
   if (sMiss) sMiss.textContent = miss;
   if (sMax) sMax.textContent = maxMiss + ' 期';
-  const rate = total ? (hit / total * 100) : 0;
-  if (sRate) sRate.textContent = rate.toFixed(2) + '%';
-  if (sBar) sBar.style.width = rate.toFixed(2) + '%';
+  if (sRate) sRate.textContent = (total ? (hit / total * 100) : 0).toFixed(2) + '%';
+  if (sBar) sBar.style.width = (total ? (hit / total * 100) : 0) + '%';
 
   const btDist = document.getElementById('btDist');
   const btDistRows = document.getElementById('btDistRows');
   if (btDist && btDistRows) {
     const entries = Object.entries(missDist)
-      .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+      .map(([k, v]) => [parseInt(k, 10), v])
+      .sort((a, b) => a[0] - b[0]);
     if (entries.length) {
-      const maxCnt = Math.max(...entries.map(([, v]) => v));
-      btDistRows.innerHTML = entries.map(([len, cnt]) => {
-        const pct = maxCnt ? (cnt / maxCnt * 100) : 0;
-        return `<div class="dist-row">
-          <div class="dist-label">连错${len}期</div>
-          <div class="dist-track"><i style="width:${pct.toFixed(2)}%"></i></div>
+      const maxCnt = Math.max(...entries.map(e => e[1]));
+      btDistRows.innerHTML = entries.map(([len, cnt]) => `
+        <div class="dist-row">
+          <div class="dist-label">${len} 连错</div>
+          <div class="dist-track"><i style="width:${(cnt / maxCnt * 100).toFixed(1)}%"></i></div>
           <div class="dist-count">${cnt} 次</div>
-        </div>`;
-      }).join('');
+        </div>`).join('');
       btDist.classList.remove('hidden');
     } else {
-      btDistRows.innerHTML = '';
       btDist.classList.add('hidden');
     }
   }
 
-  const ballHtml = (n) => {
-    if (n === undefined || n === null || n === '') return '<span class="stat-num">-</span>';
-    const st = BALL_STYLES[n] || { bg: '#e5e7eb', color: '#1f2937' };
-    const disp = n === '0' ? '10' : n;
-    return `<span class="stat-num" style="background:${st.bg};color:${st.color}">${disp}</span>`;
-  };
-
-  rows.slice().reverse().forEach(r => {
+  const frag = document.createDocumentFragment();
+  rows.forEach(r => {
     const { p, next, isHit, actualVal } = r;
     const tr = document.createElement('tr');
-    if (isHit) tr.classList.add('row-hit');
-    else if ((r.missStreak || 0) >= 3) tr.classList.add('row-streak-miss');
-    else tr.classList.add('row-miss');
-
+    let cls = isHit ? 'row-hit' : 'row-miss';
+    if (!isHit && r.missStreak >= 3) cls = 'row-streak-miss';
+    tr.className = cls;
     const resultTag = isHit
       ? '<span class="tag tag-hit">命中</span>'
-      : ((r.missStreak || 0) >= 3
-        ? `<span class="tag tag-streak">连错 ${r.missStreak}</span>`
-        : '<span class="tag tag-miss">未命中</span>');
+      : (r.missStreak >= 3
+          ? `<span class="tag tag-streak">连错${r.missStreak}</span>`
+          : '<span class="tag tag-miss">未中</span>');
+    
+    const betNumsHtml = renderBetNumsHtml(p.betNums, p.highlightNums);
 
     tr.innerHTML = `
       <td>${escapeHtml(p.selectIssue)}</td>
-      <td>${ballHtml(p.refNum)}</td>
-      <td>${p.selectPos}</td>
-      <td>${ballHtml(p.selectNum)}</td>
-      <td>${p.betNums.split('').map(ballHtml).join('')}</td>
-      <td>${ballHtml(p.prevSame)}</td>
+      <td>${p.refNum === '0' ? '10' : escapeHtml(p.refNum)}</td>
+      <td>第${p.selectPos}位</td>
+      <td>${p.selectNum === '0' ? '10' : escapeHtml(p.selectNum)}</td>
+      <td>${betNumsHtml}</td>
+      <td>${p.prevSame === '0' ? '10' : escapeHtml(p.prevSame)}</td>
       <td>${escapeHtml(next.issue)}</td>
       <td>${formatBetPositions(p)}</td>
-      <td>${ballHtml(actualVal)}</td>
+      <td>${actualVal === '0' ? '10' : escapeHtml(actualVal)}</td>
       <td>${resultTag}</td>
     `;
-    tbody.appendChild(tr);
+    frag.appendChild(tr);
   });
+  tbody.appendChild(frag);
 }
 
 /* ================= 渲染：命中周期 ================= */
-function renderCycleStats(data, ref) {
+function renderCycle(data, ref) {
   const box = document.getElementById('cycleBox');
-  const body = document.getElementById('cycleBody');
-  if (!box || !body) return;
-  if (!data || data.length < 3) { box.classList.add('hidden'); return; }
-
-  const nInput = document.getElementById('windowSize');
-  const n = Math.max(3, Math.min(500, parseInt(nInput?.value, 10) || 20));
-
-  const rows = computeHitCycles(data, n, ref);
-
+  if (!box) return;
   const nEl = document.getElementById('cycleN');
   const refEl = document.getElementById('cycleRef');
+  const n = parseInt(document.getElementById('windowSize')?.value, 10) || 20;
   if (nEl) nEl.textContent = n;
   if (refEl) refEl.textContent = refLabel(ref);
 
-  body.innerHTML = '';
-  rows.forEach(r => {
-    const tr = document.createElement('tr');
-    let statusTag, cyclesText, hitIssueText, betPosText, betNumsText, actualText;
+  const rows = computeHitCycles(data, n, ref);
 
-    if (r.pending) {
-      statusTag = '<span class="tag tag-pending">待定</span>';
-      cyclesText = '—';
-      hitIssueText = '—';
+  const tbody = document.getElementById('cycleBody');
+  if (tbody) {
+    tbody.innerHTML = '';
+    rows.forEach(r => {
+      let statusTag, actualNum, hitIssue, hitCycle;
+      if (r.pending) {
+        statusTag = '<span class="tag tag-pending">待定</span>';
+        actualNum = '—';
+        hitIssue = '—';
+        hitCycle = '—';
+      } else if (r.hit) {
+        statusTag = '<span class="tag tag-hit">命中</span>';
+        actualNum = r.hitRecord ? r.hitRecord.actual : '—';
+        hitIssue = r.hitRecord ? r.hitRecord.nextIssue : '—';
+        hitCycle = r.cycles;
+      } else {
+        statusTag = '<span class="tag tag-miss">未命中</span>';
+        actualNum = r.lastRecord ? r.lastRecord.actual : '—';
+        hitIssue = '—';
+        hitCycle = r.maxAvailable;
+      }
       const lr = r.lastRecord || {};
-      betPosText = lr.betPositions ? formatBetPositions({ betPositions: lr.betPositions }) : '—';
-      betNumsText = lr.betNums || '—';
-      actualText = '—';
-      tr.classList.add('row-pending');
-    } else if (r.hit) {
-      statusTag = '<span class="tag tag-hit">命中</span>';
-      cyclesText = r.cycles + ' 期';
-      hitIssueText = r.hitRecord.nextIssue;
-      betPosText = formatBetPositions({ betPositions: r.hitRecord.betPositions });
-      betNumsText = r.hitRecord.betNums;
-      actualText = r.hitRecord.actual;
-      tr.classList.add('row-hit');
-    } else {
-      statusTag = '<span class="tag tag-miss">未命中</span>';
-      cyclesText = r.cycles + ' 期';
-      hitIssueText = '—';
-      const lr = r.lastRecord || {};
-      betPosText = lr.betPositions ? formatBetPositions({ betPositions: lr.betPositions }) : '—';
-      betNumsText = lr.betNums || '—';
-      actualText = lr.actual || '—';
-      tr.classList.add('row-miss');
-    }
+      const posStr = lr.betPositions ? formatBetPositions({ betPositions: lr.betPositions }) : '—';
+      const betNumsHtml = renderBetNumsHtml(lr.betNums, lr.highlightNums);
 
-    tr.innerHTML = `
-      <td>${escapeHtml(r.startIssue)}</td>
-      <td>${escapeHtml(r.firstBetIssue)}</td>
-      <td>${cyclesText}</td>
-      <td>${escapeHtml(hitIssueText)}</td>
-      <td>${betPosText}</td>
-      <td>${betNumsText}</td>
-      <td>${actualText}</td>
-      <td>${statusTag}</td>
-    `;
-    body.appendChild(tr);
-  });
+      // 判断是否3期以内命中
+      const isFast = r.hit && r.cycles <= 3;
+      const cycleHtml = isFast ? `<span class="hi-num">${hitCycle}</span>` : hitCycle;
+      const posHtml = isFast ? `<span class="hi-num">${posStr}</span>` : posStr;
+      
+      const tr = document.createElement('tr');
+      tr.className = r.pending ? 'row-pending' : (r.hit ? 'row-hit' : 'row-miss');
+      tr.innerHTML = `
+        <td>${escapeHtml(r.startIssue)}</td>
+        <td>${escapeHtml(r.firstBetIssue)}</td>
+        <td>${cycleHtml}</td>
+        <td>${escapeHtml(String(hitIssue))}</td>
+        <td>${posHtml}</td>
+        <td>${betNumsHtml}</td>
+        <td>${actualNum === '—' ? '—' : (actualNum === '0' ? '10' : escapeHtml(actualNum))}</td>
+        <td>${statusTag}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-  const hitRows = rows.filter(r => r.hit);
-  const pendingRows = rows.filter(r => r.pending);
-  const missRows = rows.filter(r => !r.hit && !r.pending);
-  const cycles = hitRows.map(r => r.cycles);
-  const avg = cycles.length ? (cycles.reduce((a, b) => a + b, 0) / cycles.length) : 0;
-  const med = median(cycles);
-  const maxC = cycles.length ? Math.max(...cycles) : 0;
-  const minC = cycles.length ? Math.min(...cycles) : 0;
-  const rate = rows.length ? (hitRows.length / rows.length * 100) : 0;
-
+  const finished = rows.filter(r => !r.pending);
+  const hits = finished.filter(r => r.hit);
+  const misses = finished.filter(r => !r.hit);
+  const cycles = hits.map(r => r.cycles);
   const statsEl = document.getElementById('cycleStats');
   if (statsEl) {
+    const avg = cycles.length ? (cycles.reduce((a, b) => a + b, 0) / cycles.length) : 0;
+    const med = median(cycles);
+    const maxC = cycles.length ? Math.max(...cycles) : 0;
+    const minC = cycles.length ? Math.min(...cycles) : 0;
+    const rate = finished.length ? hits.length / finished.length : 0;
     statsEl.innerHTML = `
-      <div class="stat"><div class="label">样本</div><div class="value">${rows.length}</div></div>
-      <div class="stat"><div class="label">命中</div><div class="value green">${hitRows.length}</div></div>
-      <div class="stat"><div class="label">未命中</div><div class="value red">${missRows.length}</div></div>
-      <div class="stat"><div class="label">待定</div><div class="value orange">${pendingRows.length}</div></div>
-      <div class="stat"><div class="label">平均周期</div><div class="value blue">${avg ? avg.toFixed(2) : '—'}</div></div>
-      <div class="stat"><div class="label">中位周期</div><div class="value">${med !== null ? med : '—'}</div></div>
-      <div class="stat"><div class="label">最短/最长</div><div class="value">${minC} / ${maxC}</div></div>
-      <div class="stat"><div class="label">命中率</div><div class="value">${rate.toFixed(1)}%</div>
-        <div class="bar"><i style="width:${rate.toFixed(2)}%"></i></div></div>
+      <div class="stat"><div class="label">样本</div><div class="value">${finished.length}</div></div>
+      <div class="stat"><div class="label">命中</div><div class="value green">${hits.length}</div></div>
+      <div class="stat"><div class="label">未命中</div><div class="value red">${misses.length}</div></div>
+      <div class="stat"><div class="label">命中率</div><div class="value blue">${(rate * 100).toFixed(1)}%</div><div class="bar"><i style="width:${(rate * 100).toFixed(1)}%"></i></div></div>
+      <div class="stat"><div class="label">平均周期</div><div class="value orange">${cycles.length ? avg.toFixed(2) : '—'}</div></div>
+      <div class="stat"><div class="label">中位</div><div class="value">${med !== null ? med : '—'}</div></div>
+      <div class="stat"><div class="label">最快</div><div class="value">${cycles.length ? minC : '—'}</div></div>
+      <div class="stat"><div class="label">最慢</div><div class="value">${cycles.length ? maxC : '—'}</div></div>
     `;
   }
 
+  const dist = {};
+  hits.forEach(r => { dist[r.cycles] = (dist[r.cycles] || 0) + 1; });
   const distBox = document.getElementById('cycleDist');
   const distRows = document.getElementById('distRows');
   if (distBox && distRows) {
-    if (cycles.length) {
-      const dist = {};
-      cycles.forEach(c => { dist[c] = (dist[c] || 0) + 1; });
-      const entries = Object.entries(dist)
-        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
-      const maxV = Math.max(...entries.map(([, v]) => v));
-      distRows.innerHTML = entries.map(([k, v]) => `
+    const entries = Object.entries(dist)
+      .map(([k, v]) => [parseInt(k, 10), v])
+      .sort((a, b) => a[0] - b[0]);
+    if (entries.length) {
+      const maxCnt = Math.max(...entries.map(e => e[1]));
+      distRows.innerHTML = entries.map(([c, cnt]) => {
+        const isFast = c <= 3;
+        const labelHtml = isFast ? `<span class="hi-num">${c} 期</span>` : `${c} 期`;
+        return `
         <div class="dist-row">
-          <div class="dist-label">${k} 期</div>
-          <div class="dist-track"><i style="width:${maxV ? (v / maxV * 100).toFixed(2) : 0}%"></i></div>
-          <div class="dist-count">${v} 次</div>
-        </div>
-      `).join('');
+          <div class="dist-label">${labelHtml}</div>
+          <div class="dist-track"><i style="width:${(cnt / maxCnt * 100).toFixed(1)}%"></i></div>
+          <div class="dist-count">${cnt} 次</div>
+        </div>`;
+      }).join('');
       distBox.classList.remove('hidden');
     } else {
       distBox.classList.add('hidden');
-      distRows.innerHTML = '';
     }
   }
+
   setPanelShown(box, 'cycle');
 }
 
-/* ================= 渲染：N期热号 ================= */
-function renderTripleStats(data) {
+/* ================= 渲染：N期热号统计 ================= */
+function computeWindowSampleCounts(data, pos, sampleSize, win) {
+  const start = sampleSize > 0 ? Math.max(0, data.length - sampleSize) : 0;
+  const counts = {};
+  for (let i = start; i < data.length - win; i++) {
+    const cur = data[i] && data[i].nums[pos - 1];
+    if (cur === undefined) continue;
+    counts[cur] = (counts[cur] || 0) + 1;
+  }
+  return counts;
+}
+
+function buildRankHtml(list, topN) {
+  if (!list.length) return '<span style="color:#94a3b8;">无样本</span>';
+  return list.map((r, idx) => {
+    const numDisp = r.num === '0' ? '10' : r.num;
+    return `<span class="triple-rank-item ${idx < topN ? 'top' : ''}"><span class="rank">${idx + 1}</span><span>${numDisp}</span><span class="cnt">:${r.cnt}</span></span>`;
+  }).join(' ');
+}
+
+function renderTripleStats(data, ref) {
   const box = document.getElementById('tripleStatsBox');
   const body = document.getElementById('tripleStatsBody');
   if (!box || !body) return;
-  if (!data || data.length < 2) { box.classList.add('hidden'); return; }
-
-  applyTripleModeUI();
-  applyTriplePosUI();
+  body.innerHTML = '';
   applyTripleWindowUI();
 
-  body.innerHTML = '';
-  const lastIdx = data.length - 1;
-
-  const makeRankHtml = (rankList, topN) => {
-    if (!rankList || !rankList.length) return '—';
-    return rankList.map((r, idx) => {
-      const st = BALL_STYLES[r.num] || { bg: '#e5e7eb', color: '#1f2937' };
-      const disp = r.num === '0' ? '10' : r.num;
-      const cls = idx < topN ? 'top' : '';
-      return `<span class="triple-rank-item ${cls}">
-        <span class="rank">${idx + 1}</span>
-        <span class="stat-num" style="background:${st.bg};color:${st.color}">${disp}</span>
-        <span class="cnt">×${r.cnt}</span>
-      </span>`;
-    }).join('');
-  };
-
   if (tripleMode === 'nextGlobal') {
-    const heat = getNextDigitHeatData(data, tripleSampleSize, lastIdx);
-    const { rankings, occ, totals } = heat;
-
+    const { rankings, occ, totals } = getNextDigitHeatData(data, tripleSampleSize, null);
     for (let d = 0; d <= 9; d++) {
       const key = String(d);
-      const rankList = rankings[key] || [];
-      const st = BALL_STYLES[key] || { bg: '#e5e7eb', color: '#1f2937' };
-      const dispD = d === 0 ? '10' : d;
+      const list = rankings[key] || [];
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><span class="stat-num" style="background:${st.bg};color:${st.color}">${dispD}</span></td>
+        <td><b>${key === '0' ? '10' : key}</b></td>
         <td>${occ[key] || 0}</td>
         <td>${totals[key] || 0}</td>
-        <td><div class="triple-rank-cell">${makeRankHtml(rankList, 5)}</div></td>
+        <td><div class="triple-rank-cell">${buildRankHtml(list, 5)}</div></td>
       `;
       body.appendChild(tr);
     }
   } else {
-    const rankings = getTripleRankings(data, triplePos, tripleSampleSize, lastIdx);
+    const rankings = getTripleRankings(data, triplePos, tripleSampleSize, null);
+    const sampleCounts = computeWindowSampleCounts(data, triplePos, tripleSampleSize, tripleWindow);
 
-    const start = tripleSampleSize > 0 ? Math.max(0, lastIdx + 1 - tripleSampleSize) : 0;
     const occ = {};
     for (let d = 0; d <= 9; d++) occ[d] = 0;
-    for (let i = start; i <= lastIdx; i++) {
+    const start = tripleSampleSize > 0 ? Math.max(0, data.length - tripleSampleSize) : 0;
+    for (let i = start; i < data.length; i++) {
       const v = parseInt(data[i].nums[triplePos - 1], 10);
       if (!isNaN(v)) occ[v] = (occ[v] || 0) + 1;
     }
 
     for (let d = 0; d <= 9; d++) {
       const key = String(d);
-      const rankList = rankings[key] || [];
-      const sum = rankList.reduce((a, r) => a + r.cnt, 0);
-      const st = BALL_STYLES[key] || { bg: '#e5e7eb', color: '#1f2937' };
-      const dispD = d === 0 ? '10' : d;
+      const list = rankings[key] || [];
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><span class="stat-num" style="background:${st.bg};color:${st.color}">${dispD}</span></td>
+        <td><b>${key === '0' ? '10' : key}</b></td>
         <td>${occ[d] || 0}</td>
-        <td>${sum}</td>
-        <td><div class="triple-rank-cell">${makeRankHtml(rankList, 5)}</div></td>
+        <td>${sampleCounts[key] || 0}</td>
+        <td><div class="triple-rank-cell">${buildRankHtml(list, 5)}</div></td>
       `;
       body.appendChild(tr);
     }
   }
+
   setPanelShown(box, 'triple');
 }
 
-/* ================= 汇总渲染 ================= */
+/* ================= 统一渲染 ================= */
 function renderAll(data, opts = {}) {
-  const ref = currentRef();
+  const { rewriteTextarea = false } = opts;
+  if (!data || data.length < 2) {
+    ['pLatest','pMain','trendBox','crossPosStatsBox','crossPosDetailBox','cycleBox','tripleStatsBox'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    return;
+  }
 
-  if (opts.rewriteTextarea) rewriteTextareaDesc(data);
+  if (rewriteTextarea) rewriteTextareaDesc(data);
+
+  const ref = currentRef();
 
   renderLatest(data);
   renderMain(data, ref);
   renderTrend(data);
+  updateRefStreaks(data);
+  updateFastHitHighlights(data); // 更新3期以内命中高亮
 
   if (showBacktest) {
-    try { renderBacktest(data, ref); } catch (e) { console.error('回测渲染失败', e); }
+    try { renderBacktest(data, ref); } catch (e) { console.error(e); }
   }
 
   if (panelVisible.crossStats || panelVisible.crossDetail) {
-    try { renderCrossPosStats(data); } catch (e) { console.error('连错3统计渲染失败', e); }
+    renderCrossPosStats(data);
+  } else {
+    const a = document.getElementById('crossPosStatsBox');
+    const b = document.getElementById('crossPosDetailBox');
+    if (a) a.classList.add('hidden');
+    if (b) b.classList.add('hidden');
   }
 
-  if (panelVisible.cycle) {
-    try { renderCycleStats(data, ref); } catch (e) { console.error('命中周期渲染失败', e); }
-  }
+  if (panelVisible.cycle) renderCycle(data, ref);
+  if (panelVisible.triple) renderTripleStats(data, ref);
 
-  if (panelVisible.triple) {
-    try { renderTripleStats(data); } catch (e) { console.error('热号统计渲染失败', e); }
-  }
-
-  try { updateRefStreaks(data); } catch (e) { console.error('连中连错更新失败', e); }
+  applyPanelVisibilityUI();
 }
 
-/* ================= 主流程：开始分析 ================= */
+/* ================= 操作：分析 / 示例 / 清空 ================= */
 function run() {
   const errBox = document.getElementById('err');
   if (errBox) errBox.classList.add('hidden');
 
-  try {
-    const ta = document.getElementById('input');
-    if (!ta) return;
-    const parsed = parseData(ta.value);
-    if (!parsed.length) {
-      showError('未解析到有效数据。请检查格式：每行「期号 空格 10 个号码」。');
-      return;
-    }
-
-    const map = new Map(fullData.map(r => [r.issue, r]));
-    parsed.forEach(r => map.set(r.issue, r));
-    fullData = sortAsc(Array.from(map.values()));
-    userDirty = false;
-
-    renderAll(fullData, { rewriteTextarea: true });
-    persistFullData();
-    applyPanelVisibilityUI();
-
-    showToast(`分析完成：共 ${fullData.length} 期`);
-  } catch (e) {
-    console.error(e);
-    showError('分析出错：' + (e.message || e));
+  const text = document.getElementById('input').value;
+  const parsed = parseData(text);
+  if (parsed.length < 2) {
+    showError('请输入至少 2 期有效数据（格式：期号 + 10 个号码，例如 2024001 1 2 3 4 5 6 7 8 9 10）');
+    return;
   }
+
+  const map = readExistingMap();
+  parsed.forEach(r => map.set(r.issue, r));
+  fullData = sortAsc(Array.from(map.values()));
+  userDirty = false;
+  persistFullData();
+  renderAll(fullData);
 }
 
-/* ================= 示例数据 ================= */
 function fillDemo() {
   const lines = [];
-  const base = 202400000;
-  for (let i = 0; i < 40; i++) {
+  let seed = 20240101;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  };
+  const base = 2024001;
+  const total = 30;
+  for (let i = 0; i < total; i++) {
     const issue = String(base + i);
     const nums = [];
-    for (let p = 0; p < 10; p++) nums.push(Math.floor(Math.random() * 10));
-    lines.push(issue + SEPARATOR + nums.join(' '));
+    for (let j = 0; j < 10; j++) nums.push(Math.floor(rnd() * 10));
+    lines.push(issue + ' ' + nums.join(' '));
   }
   const ta = document.getElementById('input');
-  if (!ta) return;
-  ta.value = lines.reverse().join('\n');
-  userDirty = true;
+  if (ta) ta.value = lines.reverse().join('\n');
   renderColoredDisplay();
-  persistTextareaText();
-  showToast('已填充 40 期示例数据，点「开始分析」查看结果');
+  run();
+  showToast('已填充示例数据');
 }
 
-/* ================= 清空 ================= */
 function clearAll() {
-  if (!confirm('确定清空所有数据和分析结果？（备注会保留）')) return;
-
-  fullData = [];
-  userDirty = false;
-
+  if (!confirm('确定清空所有数据？')) return;
   const ta = document.getElementById('input');
   if (ta) ta.value = '';
+  fullData = [];
+  userDirty = false;
   renderColoredDisplay();
+  persistTextareaText();
 
-  try { localStorage.removeItem(LS_KEY); } catch (e) {}
-
-  ['pLatest', 'pMain', 'trendBox', 'crossPosStatsBox', 'crossPosDetailBox',
-   'cycleBox', 'tripleStatsBox', 'backtestWrapper', 'btDist'].forEach(id => {
+  ['pLatest','pMain','trendBox','crossPosStatsBox','crossPosDetailBox','cycleBox','tripleStatsBox','btDist'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
   const tbody = document.getElementById('tbody');
   if (tbody) tbody.innerHTML = '';
-  const errBox = document.getElementById('err');
-  if (errBox) errBox.classList.add('hidden');
-
+  const sTotal = document.getElementById('sTotal');
+  if (sTotal) sTotal.textContent = '0';
+  const sHit = document.getElementById('sHit');
+  if (sHit) sHit.textContent = '0';
+  const sMiss = document.getElementById('sMiss');
+  if (sMiss) sMiss.textContent = '0';
+  const sMax = document.getElementById('sMaxMissStreak');
+  if (sMax) sMax.textContent = '0 期';
+  const sRate = document.getElementById('sRate');
+  if (sRate) sRate.textContent = '0.00%';
+  const sBar = document.getElementById('sBar');
+  if (sBar) sBar.style.width = '0';
   showToast('已清空');
 }
 
 /* ================= 事件绑定 ================= */
 function bindEvents() {
-  const ta = document.getElementById('input');
-  if (ta) {
-    ta.addEventListener('input', () => {
+  // 字号
+  document.querySelectorAll('#fdSizeGroup .fd-size-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      fdScale = parseFloat(b.dataset.scale) || 1;
+      try { localStorage.setItem(FD_SIZE_KEY, String(fdScale)); } catch (e) {}
+      applyFdScale();
+      renderColoredDisplay();
+    });
+  });
+
+  // 输入框
+  const input = document.getElementById('input');
+  if (input) {
+    input.addEventListener('input', () => {
       userDirty = true;
       renderColoredDisplay();
       schedulePersistTextarea();
     });
-    ta.addEventListener('scroll', () => {
-      const d = document.getElementById('coloredDisplay');
-      if (d) {
-        d.scrollTop = ta.scrollTop;
-        d.scrollLeft = ta.scrollLeft;
-      }
+    input.addEventListener('scroll', () => {
+      const disp = document.getElementById('coloredDisplay');
+      if (disp) { disp.scrollTop = input.scrollTop; disp.scrollLeft = input.scrollLeft; }
     });
   }
 
-  const ruleGroups = [
-    ['#refRule2Group'],
-    ['#refRule21Group'],
-    ['#refRule22Group'],
-    ['#refRule3Group'],
-    ['#refRule31Group'],
-    ['#refRule33Group'],
-    ['#refRule4Group']
-  ];
-  ruleGroups.forEach(([sel]) => {
-    document.querySelectorAll(sel + ' .ref-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        ruleGroups.forEach(([s]) => {
-          document.querySelectorAll(s + ' .ref-btn').forEach(b => b.classList.remove('active'));
-        });
-        btn.classList.add('active');
-        persistRef();
-        if (fullData.length >= 1) renderAll(fullData);
-      });
-    });
-  });
-
-  document.querySelectorAll('#fdSizeGroup .fd-size-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      fdScale = parseFloat(btn.dataset.scale) || 1;
-      try { localStorage.setItem(FD_SIZE_KEY, String(fdScale)); } catch (e) {}
-      applyFdScale();
-    });
-  });
-
-  document.querySelectorAll('#trendPosGroup .trend-pos-btn').forEach(btn => {
-    btn.addEventListener('click', () => setTrendPos(parseInt(btn.dataset.pos, 10), false));
-  });
-
-  const trendAutoBtn = document.getElementById('trendAutoBtn');
-  if (trendAutoBtn) {
-    trendAutoBtn.addEventListener('click', () => {
-      trendPosAuto = !trendPosAuto;
-      try { localStorage.setItem(TREND_POS_AUTO_KEY, trendPosAuto ? 'true' : 'false'); } catch (e) {}
-      applyTrendPosUI();
-      if (fullData.length >= 2) renderTrend(fullData);
-    });
-  }
-
-  const trendLimitBtn = document.getElementById('trendLimitBtn');
-  if (trendLimitBtn) trendLimitBtn.addEventListener('click', () => toggleTrendLimit());
-
-  document.querySelectorAll('#triplePosGroup .trend-pos-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      triplePos = parseInt(btn.dataset.pos, 10) || 1;
-      try { localStorage.setItem(TRIPLE_POS_KEY, String(triplePos)); } catch (e) {}
-      applyTriplePosUI();
-      if (fullData.length >= 2) renderTripleStats(fullData);
-    });
-  });
-
-  document.querySelectorAll('#tripleWindowGroup .trend-pos-btn').forEach(btn => {
-    btn.addEventListener('click', () => setTripleWindow(parseInt(btn.dataset.window, 10)));
-  });
-
-  const tssInput = document.getElementById('tripleSampleSize');
-  if (tssInput) {
-    tssInput.addEventListener('change', e => {
-      tripleSampleSize = Math.max(10, Math.min(5000, parseInt(e.target.value, 10) || 100));
-      e.target.value = tripleSampleSize;
-      try { localStorage.setItem(TRIPLE_SAMPLE_KEY, String(tripleSampleSize)); } catch (er) {}
-      if (fullData.length >= 2) renderTripleStats(fullData);
-    });
-  }
-
-  const crossSel = document.getElementById('crossRuleSelect');
-  if (crossSel) {
-    crossSel.addEventListener('change', e => {
-      crossRuleMode = e.target.value;
-      try { localStorage.setItem(CROSS_RULE_KEY, crossRuleMode); } catch (er) {}
-      if (fullData.length >= 2) renderCrossPosStats(fullData);
-    });
-  }
-
-  const afEnabled = document.getElementById('autoFetchEnabled');
-  if (afEnabled) afEnabled.addEventListener('change', () => startAutoFetch());
-
-  const afInterval = document.getElementById('fetchInterval');
-  if (afInterval) afInterval.addEventListener('change', () => startAutoFetch());
-
-  const snd = document.getElementById('soundEnabled');
-  if (snd) {
-    snd.addEventListener('change', e => {
-      try { localStorage.setItem(SOUND_KEY, e.target.checked ? 'true' : 'false'); } catch (er) {}
-    });
-  }
-
-  const hp = document.getElementById('historyPages');
-  if (hp) {
-    hp.addEventListener('change', e => {
-      try { localStorage.setItem(HISTORY_PAGES_KEY, e.target.value); } catch (er) {}
-    });
-  }
-
+  // 备注
   const note = document.getElementById('noteInput');
   if (note) {
     note.addEventListener('input', () => {
@@ -2800,133 +2863,204 @@ function bindEvents() {
     });
   }
 
-  window.addEventListener('resize', () => { try { fitInputHeight(); } catch (e) {} });
+  // 参考规则按钮（跨组互斥）
+  const allRefSel = '#refRule2Group .ref-btn, #refRule21Group .ref-btn, #refRule22Group .ref-btn, #refRule3Group .ref-btn, #refRule31Group .ref-btn, #refRule33Group .ref-btn, #refRule4Group .ref-btn';
+  document.querySelectorAll(allRefSel).forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll(allRefSel).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      persistRef();
+      if (fullData.length >= 2) renderAll(fullData);
+    });
+  });
+
+  // 走势
+  document.querySelectorAll('#trendPosGroup .trend-pos-btn').forEach(b => {
+    b.addEventListener('click', () => setTrendPos(parseInt(b.dataset.pos, 10), false));
+  });
+  const autoBtn = document.getElementById('trendAutoBtn');
+  if (autoBtn) autoBtn.addEventListener('click', () => {
+    trendPosAuto = !trendPosAuto;
+    try { localStorage.setItem(TREND_POS_AUTO_KEY, trendPosAuto ? 'true' : 'false'); } catch (e) {}
+    applyTrendPosUI();
+    if (fullData.length >= 2) renderTrend(fullData);
+  });
+  const limitBtn = document.getElementById('trendLimitBtn');
+  if (limitBtn) limitBtn.addEventListener('click', toggleTrendLimit);
+
+  // 自动刷新
+  const autoFetch = document.getElementById('autoFetchEnabled');
+  if (autoFetch) autoFetch.addEventListener('change', () => {
+    if (autoFetch.checked) startAutoFetch(); else stopAutoFetch();
+  });
+  const intervalSel = document.getElementById('fetchInterval');
+  if (intervalSel) intervalSel.addEventListener('change', () => {
+    try { localStorage.setItem(FETCH_INTERVAL_KEY, intervalSel.value); } catch (e) {}
+    if (document.getElementById('autoFetchEnabled').checked) startAutoFetch();
+  });
+  const soundChk = document.getElementById('soundEnabled');
+  if (soundChk) soundChk.addEventListener('change', () => {
+    try { localStorage.setItem(SOUND_KEY, soundChk.checked ? 'true' : 'false'); } catch (e) {}
+  });
+  const histSel = document.getElementById('historyPages');
+  if (histSel) histSel.addEventListener('change', () => {
+    try { localStorage.setItem(HISTORY_PAGES_KEY, histSel.value); } catch (e) {}
+  });
+
+  // 连错3规则选择
+  const crossSel = document.getElementById('crossRuleSelect');
+  if (crossSel) crossSel.addEventListener('change', () => {
+    crossRuleMode = crossSel.value;
+    try { localStorage.setItem(CROSS_RULE_KEY, crossRuleMode); } catch (e) {}
+    if (fullData.length >= 2) renderCrossPosStats(fullData);
+  });
+
+  // N期热号
+  const tripleModeSel = document.getElementById('tripleModeSelect');
+  if (tripleModeSel) tripleModeSel.addEventListener('change', () => setTripleMode(tripleModeSel.value));
+
+  const tripleSample = document.getElementById('tripleSampleSize');
+  if (tripleSample) tripleSample.addEventListener('change', () => {
+    tripleSampleSize = Math.max(10, Math.min(5000, parseInt(tripleSample.value, 10) || 100));
+    tripleSample.value = tripleSampleSize;
+    try { localStorage.setItem(TRIPLE_SAMPLE_KEY, String(tripleSampleSize)); } catch (e) {}
+    if (fullData.length >= 2) renderAll(fullData);
+  });
+
+  document.querySelectorAll('#tripleWindowGroup .trend-pos-btn').forEach(b => {
+    b.addEventListener('click', () => setTripleWindow(parseInt(b.dataset.window, 10)));
+  });
+  document.querySelectorAll('#triplePosGroup .trend-pos-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      triplePos = parseInt(b.dataset.pos, 10) || 1;
+      try { localStorage.setItem(TRIPLE_POS_KEY, String(triplePos)); } catch (e) {}
+      applyTriplePosUI();
+      if (fullData.length >= 2) renderAll(fullData);
+    });
+  });
+
+  // 周期起点
+  const win = document.getElementById('windowSize');
+  if (win) win.addEventListener('change', () => {
+    if (fullData.length >= 2) renderAll(fullData);
+  });
 }
 
 /* ================= 初始化 ================= */
-function init() {
-  try {
-    const v = localStorage.getItem(RULE_VIS_KEY);
-    if (v) ruleVisibility = { ...ruleVisibility, ...JSON.parse(v) };
-  } catch (e) {}
-  try {
-    const v = localStorage.getItem(PANEL_VIS_KEY);
-    if (v) panelVisible = { ...panelVisible, ...JSON.parse(v) };
-  } catch (e) {}
-
-  const scaleSaved = parseFloat(localStorage.getItem(FD_SIZE_KEY));
-  if (scaleSaved) fdScale = scaleSaved;
-
-  showAllRecords = localStorage.getItem(DISPLAY_COUNT_KEY) === 'true';
-  showBacktest   = localStorage.getItem(BACKTEST_KEY) === 'true';
-
-  const tl = localStorage.getItem(TREND_LIMIT_KEY);
-  if (tl) trendLimit = (tl === 'all') ? 'all' : (parseInt(tl, 10) || 50);
-
-  const tp = localStorage.getItem(TREND_POS_KEY);
-  if (tp) trendPos = parseInt(tp, 10) || 1;
-
-  const tpa = localStorage.getItem(TREND_POS_AUTO_KEY);
-  trendPosAuto = tpa !== 'false';
-
-  const tpos = localStorage.getItem(TRIPLE_POS_KEY);
-  if (tpos) triplePos = parseInt(tpos, 10) || 1;
-
-  const tssSaved = localStorage.getItem(TRIPLE_SAMPLE_KEY);
-  if (tssSaved) tripleSampleSize = parseInt(tssSaved, 10) || 100;
-
-  const tsw = localStorage.getItem(TRIPLE_WINDOW_KEY);
-  if (tsw) tripleWindow = parseInt(tsw, 10) || 3;
-
-  const tsm = localStorage.getItem(TRIPLE_MODE_KEY);
-  if (tsm) tripleMode = (tsm === 'nextGlobal') ? 'nextGlobal' : 'window';
-
-  const cr = localStorage.getItem(CROSS_RULE_KEY);
-  if (cr) crossRuleMode = cr;
-
-  const hpSaved = localStorage.getItem(HISTORY_PAGES_KEY);
-  if (hpSaved) {
-    const sel = document.getElementById('historyPages');
-    if (sel) sel.value = hpSaved;
-  }
-
-  const sndSaved = localStorage.getItem(SOUND_KEY);
-  if (sndSaved !== null) {
-    const chk = document.getElementById('soundEnabled');
-    if (chk) chk.checked = sndSaved === 'true';
-  }
-
-  const noteSaved = localStorage.getItem(NOTE_KEY);
-  if (noteSaved) {
-    const el = document.getElementById('noteInput');
-    if (el) el.value = noteSaved;
-  }
-
-  const refMode = localStorage.getItem(REF_MODE_KEY);
-  const refVal = parseInt(localStorage.getItem(REF_VALUE_KEY), 10) || 1;
-  if (refMode) {
-    document.querySelectorAll('.ref-group .ref-btn').forEach(b => b.classList.remove('active'));
-    const selMap = {
-      rule2: ['#refRule2Group', 'rule2pos'],
-      rule21: ['#refRule21Group', 'rule21pos'],
-      rule22: ['#refRule22Group', 'rule22pos'],
-      rule3: ['#refRule3Group', 'rule3pos'],
-      rule31: ['#refRule31Group', 'rule31pos'],
-      rule33: ['#refRule33Group', 'rule33pos'],
-      rule4: ['#refRule4Group', 'rule4pos']
-    };
-    const [sel, attr] = selMap[refMode] || selMap.rule4;
-    let btn = document.querySelector(`${sel} [data-${attr}="${refVal}"]`);
-    if (!btn) btn = document.querySelector('#refRule4Group [data-rule4pos="1"]');
-    if (btn) btn.classList.add('active');
-  }
+function loadState() {
+  // 数据
+  let text = '';
+  try { text = localStorage.getItem(LS_KEY) || ''; } catch (e) {}
+  const ta = document.getElementById('input');
+  if (ta && text) ta.value = text;
+  fullData = parseData(text);
 
   try {
-    const saved = localStorage.getItem(LS_KEY);
-    if (saved) {
-      fullData = parseData(saved);
-      const ta = document.getElementById('input');
-      if (ta) {
-        const arr = fullData.slice().reverse();
-        const show = showAllRecords ? arr : arr.slice(0, DEFAULT_DISPLAY_COUNT);
-        ta.value = show.map(r => r.issue + SEPARATOR + r.nums).join('\n');
-      }
+    showAllRecords = localStorage.getItem(DISPLAY_COUNT_KEY) === 'true';
+    showBacktest = localStorage.getItem(BACKTEST_KEY) === 'true';
+
+    const hist = localStorage.getItem(HISTORY_PAGES_KEY);
+    if (hist && document.getElementById('historyPages')) document.getElementById('historyPages').value = hist;
+
+    const sound = localStorage.getItem(SOUND_KEY);
+    if (sound !== null && document.getElementById('soundEnabled')) {
+      document.getElementById('soundEnabled').checked = (sound === 'true');
     }
-  } catch (e) { console.warn('恢复数据失败', e); }
 
-  const tssInput = document.getElementById('tripleSampleSize');
-  if (tssInput) tssInput.value = tripleSampleSize;
+    const fs = parseFloat(localStorage.getItem(FD_SIZE_KEY));
+    if (!isNaN(fs)) fdScale = fs;
+
+    const tl = localStorage.getItem(TREND_LIMIT_KEY);
+    if (tl) trendLimit = (tl === 'all') ? 'all' : (parseInt(tl, 10) || 50);
+
+    const tp = parseInt(localStorage.getItem(TREND_POS_KEY), 10);
+    if (tp >= 1 && tp <= 10) trendPos = tp;
+
+    const tpa = localStorage.getItem(TREND_POS_AUTO_KEY);
+    if (tpa !== null) trendPosAuto = (tpa === 'true');
+
+    const noteVal = localStorage.getItem(NOTE_KEY);
+    if (noteVal !== null && document.getElementById('noteInput')) {
+      document.getElementById('noteInput').value = noteVal;
+    }
+
+    const rv = JSON.parse(localStorage.getItem(RULE_VIS_KEY) || 'null');
+    if (rv && typeof rv === 'object') ruleVisibility = Object.assign({}, ruleVisibility, rv);
+
+    const pv = JSON.parse(localStorage.getItem(PANEL_VIS_KEY) || 'null');
+    if (pv && typeof pv === 'object') panelVisible = Object.assign({}, panelVisible, pv);
+
+    const tp2 = parseInt(localStorage.getItem(TRIPLE_POS_KEY), 10);
+    if (tp2 >= 1 && tp2 <= 10) triplePos = tp2;
+
+    const ts = parseInt(localStorage.getItem(TRIPLE_SAMPLE_KEY), 10);
+    if (ts) tripleSampleSize = ts;
+
+    const tw = parseInt(localStorage.getItem(TRIPLE_WINDOW_KEY), 10);
+    if ([1, 2, 3].includes(tw)) tripleWindow = tw;
+
+    const tm = localStorage.getItem(TRIPLE_MODE_KEY);
+    if (tm === 'window' || tm === 'nextGlobal') tripleMode = tm;
+
+    const cr = localStorage.getItem(CROSS_RULE_KEY);
+    if (cr) crossRuleMode = cr;
+
+    // 参考选择
+    const rm = localStorage.getItem(REF_MODE_KEY);
+    const rv2 = parseInt(localStorage.getItem(REF_VALUE_KEY), 10) || 1;
+    if (rm) {
+      document.querySelectorAll('#refRule2Group .ref-btn, #refRule21Group .ref-btn, #refRule22Group .ref-btn, #refRule3Group .ref-btn, #refRule31Group .ref-btn, #refRule33Group .ref-btn, #refRule4Group .ref-btn')
+        .forEach(b => b.classList.remove('active'));
+      const selMap = {
+        rule2: `[data-rule2pos="${rv2}"]`,
+        rule21: `[data-rule21pos="${rv2}"]`,
+        rule22: `[data-rule22pos="${rv2}"]`,
+        rule3: `[data-rule3pos="${rv2}"]`,
+        rule31: `[data-rule31pos="${rv2}"]`,
+        rule33: `[data-rule33pos="${rv2}"]`,
+        rule4: `[data-rule4pos="${rv2}"]`
+      };
+      const sel = selMap[rm];
+      const btn = sel ? document.querySelector(sel) : null;
+      if (btn) btn.classList.add('active');
+    }
+
+    const interval = localStorage.getItem(FETCH_INTERVAL_KEY);
+    if (interval && document.getElementById('fetchInterval')) {
+      document.getElementById('fetchInterval').value = interval;
+    }
+  } catch (e) { console.warn('读取本地设置失败', e); }
+}
+
+function init() {
+  loadState();
 
   applyFdScale();
   applyRuleVisibilityUI();
   applyPanelVisibilityUI();
   applyTrendLimitUI();
   applyTrendPosUI();
-  applyTripleModeUI();
   applyTriplePosUI();
-  applyTripleWindowUI();
+  applyTripleModeUI();
   applyBacktestVisibility();
   updateToggleButtonText();
 
+  const tripleSampleInput = document.getElementById('tripleSampleSize');
+  if (tripleSampleInput) tripleSampleInput.value = tripleSampleSize;
+
   renderColoredDisplay();
+
   bindEvents();
 
   if (fullData.length >= 2) {
-    try { renderAll(fullData); } catch (e) { console.error('首次渲染失败', e); }
-  } else if (fullData.length === 1) {
-    renderLatest(fullData);
+    renderAll(fullData);
   }
 
   startAutoFetch();
-  setTimeout(() => fetchLatest(false), 800);
+  fetchLatest(false);
 }
 
-/* ================= 启动 ================= */
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
